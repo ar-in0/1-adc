@@ -1,0 +1,263 @@
+// Oversampling: To reduce noise effects from sampling of analog voltage.
+// Multiple samples are recorded and the average of N samples is returned as
+// the true sample value. This avergaging may be done either in HW or in SW.
+// --
+// Sequencer: "Sampling units" in the ADC. TIVA C has 4 sequencers that differ
+// in the size of their FIFO.  TIVA C has size 0,2,4,8 sequencers.
+// The behaviour of sequencers can be programmed. They output a series of
+// samples for every conversion request (usually triggered by the CPU), and each
+// sample is referred to as a "step" of the conversion request, and each step
+// can be individually configured.
+// ---
+// "Trigger": Start signal for the sequencer to do a conversion. For a
+// continuous signal over a long time, the sequencer does several conversions,
+// (each step generates a sample of the sample sequence). Each conversion starts
+// when it is "triggered" by something - this something can be an external
+// timer, a GPIO (imagine tapping a button multiple times, each tap triggers an
+// ADC conversion),
+// --> software trigger works by writing to a register - ADCPSSI, which in turn
+// asserts a specific line that runs the adc conversion on the next clock cycle.
+// --> timers may also be connected internallly to this line, and so
+// the line can be asserted at regular timer-specified intervals.
+// ===
+// Clock to the ADC: In general, the clock speed of a peripheral determines how
+// fast its internal actions will occur, and must be configured seperately. To
+// define sampling frequency we can configure a timer to send an interrupt to
+// cpu every 1/fs seconds, and define an interrupt handler that calls
+// adcTrigger() to perform 1 conversion from analog voltage to 12bit sample. The
+// reason for seperate adc clock is: The adcTrigger() itself causes a
+// sample-and-hold operation on the input signal, which takes some adc clock
+// cycles to complete.
+// ---> Therefore it is important for the sampling frequency i.e. 1/period to
+// be less than the time it takes for an adcTrigger() operation. Therefore,
+// sampling frequency must atleast be < adc clock frequency (adcTrigger will
+// definitely) take more than 1 clock cycle
+// --> For a more precise bound: 12bit samples are generated in one shot, in
+// a single clock cycle. There is also
+// overhead for sample-and-hold circuit, so we can say f_sample <
+// f_adc_clock/12ish
+// ---> The actual number comes from datasheet. TM4C123 ADC can do 1 Msps
+// (million samples per second) max with a 16 MHz ADC clock -> best case,
+// adc takes 16 cycles to generate 1 sample.
+// ---
+// ADC FIFO: To reduce #interrupts sent to the cpu. ADC sequencer will
+// send interrupt after m <= N samples have been produced (aka steps have been
+// completed).
+// - Every ADC has 4 sequencers with a fixed FIFO depth.
+// - We can configure the sequencer to sample m < N samples in
+// one adcTrigger() via `ADCSequenceStepConfigure()`. This writes m samples to
+// the FIFO. ADC_CLOCK_SRC_FULL will send an interrupt to cpu on every
+// conversion. ADC_CLOCK_SRC_HALF will send the read interrupt every 2
+// conversions
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "driverlib/gpio.h"
+#include "driverlib/pin_map.h"
+#include "driverlib/rom_map.h" // for the MAP_. optimization, allows some methods to run in ROM.
+#include "driverlib/sysctl.h"
+#include "driverlib/uart.h"
+#include "inc/hw_memmap.h"
+#include "utils/uartstdio.h"
+
+#include "driverlib/adc.h"
+#include "driverlib/interrupt.h" // int enable, disable etc.
+#include "inc/hw_ints.h"
+
+#include "driverlib/timer.h"
+
+void ConfigureUART(void) {
+    //
+    // Enable the GPIO Peripheral used by the UART.
+    //
+    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOA);
+
+    //
+    // Enable UART0
+    //
+    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_UART0);
+
+    //
+    // Configure GPIO Pins for UART mode.
+    //
+    MAP_GPIOPinConfigure(GPIO_PA0_U0RX);
+    MAP_GPIOPinConfigure(GPIO_PA1_U0TX);
+    MAP_GPIOPinTypeUART(GPIO_PORTA_BASE, GPIO_PIN_0 | GPIO_PIN_1);
+
+    //
+    // Use the internal 16MHz oscillator as the UART clock source.
+    //
+    MAP_UARTClockSourceSet(UART0_BASE, UART_CLOCK_PIOSC);
+
+    //
+    // Initialize the UART for console I/O.
+    //
+    UARTStdioConfig(0, 115200, 16000000);
+}
+
+#include "lab2.h"
+
+volatile uint32_t clkConfig = 0;
+void initADC0SS3() {
+    UARTprintf("In adc0ss3\n");
+    // peripherals must be enabled before we can read
+    // or write any of its registers
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0); // ENABLE ADC0 MODULE
+    while (!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0)) {
+    } // peripherals have enable latency of a few clks. dont read before ready
+    clkConfig = ADCClockConfigGet(ADC0_BASE, 0);
+
+    // default 0x70 i.e. ADC_CLOCK_RATE_FULL i.e.
+    // ADC_CLOCK_SRC_PLL | CLOCK_RATE_FULL is the default config
+    // --
+    // This trakcs, datasheet says tm4c123 needs 16mhz adc clock
+    // and if PLL is being used, it will be divided to reach 16.
+    // If no PLL in system clock, (i.e. oscillator used directly,)
+    // its still 0x70
+    UARTprintf("Clock config: %x\n", clkConfig);
+
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOE); // ENABLE GPIO for ADC0 MODULE
+
+    // ENABLE AN0 OF ADC0 MODULE, i.e pe3
+    GPIOPinTypeADC(GPIO_PORTE_BASE, GPIO_PIN_3);
+
+    // use sample sequencer 3 i.e. ss3, FIFO can hold 1 sample only.
+    // Request a conversion from the cpu, via ADCTrigger()
+    // Assign highest priority (0)
+    // Later: See ADC_TRIGGER_TIMER
+    ADCSequenceConfigure(ADC0_BASE, 3, ADC_TRIGGER_PROCESSOR, 0);
+
+    // for ss3, only 1 sample can be in the buffer. ADC_CTL_END is redundant if
+    // we havev CTL_IE.
+    // But for multi sample fifo, we can define number of steps as 0-N-1,
+    // indicating "how many samples in a single conversion".
+    // - a single step corresponds to a single sample being created.
+    // - a conversion can be configured to have several steps
+    // - ADC_CTL_IE directs the adc to send an interrupt when a step end.
+    // - ADC_CTL_END marks a step as the end step of a conversion.
+    // --!!
+    // ADCSequenceStepConfigure tell the sequencer what to do with each saample
+    // as a "step configuration". For a sequencer with a fifo depth 1, there is
+    // only one step, so it must be the end ADC_CTL_END. "This step is the end
+    // of the sequence". ADC_CTL_IE: "Send an interrupt once this step is done".
+    // --!!
+    // For a larger fifo depth, we do a series of stepconfigure with varying
+    // ui32step parameter indicating what to do with the ui32step'th sample in
+    // the buffer.
+    // =====
+    // Q. Is larger FIFO always best?
+    // A. No, I think it depends on the nature of input signal and the
+    // requirements of the application. Consider a task where (somehow), you
+    // need the latest sample asap, (precision not greatly important). Let n be
+    // #clock cycles per adc conversion step. Reading the latest sample every n
+    // clocks may be better than reading latest (say 8) samples every 8n clocks
+    // (delay).Then again, potential gains from precision of sample due software
+    // averaging from larger fifo may be more important for the app.
+    ADCSequenceStepConfigure(ADC0_BASE, 3, 0,
+                             ADC_CTL_END | ADC_CTL_IE | ADC_CTL_CH0);
+
+    // enable sequencer ss3 i.e  fifo depth 1
+    ADCSequenceEnable(ADC0_BASE, 3);
+}
+
+void initHardware() {
+    // tried some expts, the default clcok config for adc uses
+    // 16mhz pll regardless of whether pll is used in the system
+    // clock or not. This goes contrary to the docs say (PIOSC is used if
+    // internal osc set for tm4c123. Move on.)
+    // --
+    // Takeaway: TM4c123 adc has ONE supported clock frequency - 16mhz.
+    SysCtlClockSet(SYSCTL_SYSDIV_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
+                   SYSCTL_XTAL_16MHZ); // SYSTEM CLOCK AT 40MHZ
+
+    /* SysCtlClockSet(SYSCTL_SYSDIV_1 | SYSCTL_USE_OSC | SYSCTL_OSC_INT | */
+    /*                SYSCTL_XTAL_16MHZ); */
+    initADC0SS3();
+    initT0A(); // timer init
+    initInterrupts();
+}
+
+// 32 bit value read by adcget, first 12 bits are the sample value
+uint32_t ui32Value = 0;
+
+void initT0A() {
+    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_TIMER0);
+
+    // what are half-width and full-width timers?
+    // - width = 32 (half) or 64 (full). Limits the size
+    // of the counter value. Counter value is decremented
+    // every clk and triggers interrupt on zero, so
+    // higher width means longer time can be tracked
+    //
+    // CFG_PERIODIC: periodic timer that counts down
+    TimerConfigure(TIMER0_BASE, TIMER_CFG_PERIODIC);
+
+    // this sets the timer countdown period.
+    //
+    // Set ADC sampling frequency to be 16KHz i.e. every 62.5uS.
+    //
+    uint32_t systemClk = SysCtlClockGet();
+    UARTprintf("system clk rate: %d\n", systemClk); // 40mhz with PLL
+
+    // ADC clock frequency will be 16mhz always for tm4c123.
+    // we set timer time = 1/f_sample_desired
+    // --
+    // f_sample must be < f_adc, i.e f_sample < 16mhz
+    // load value must be #clocks cycles that will count
+    // the sample period.
+    // let f_sample = 16khz 16000.
+    // we have n/f_system = 1/f_sample, i.e n = f_system/f_sample
+    // ---
+    // There is potentially off-by-one-clk cycle error if we're not
+    // careful.
+    TimerLoadSet(TIMER0_BASE, TIMER_A, (SysCtlClockGet() / 16000) - 1);
+
+    // enable timer. Note that timer interrupts arent yet
+    // setup
+    TimerEnable(TIMER0_BASE, TIMER_A);
+}
+
+// observe: register interrupts before enbaling
+// interrupts
+// also: enable interrutps globally before
+// enabling peripheral interrupts
+void initInterrupts() {
+    TimerIntRegister(TIMER0_BASE, TIMER_A, &t0A_ISR);
+
+    // adc0, ss 3
+    ADCIntRegister(ADC0_BASE, 3, &adc0ss3_ISR);
+
+    MAP_IntMasterEnable();
+
+    MAP_IntEnable(INT_TIMER0A);
+    MAP_TimerIntEnable(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
+
+    MAP_IntEnable(INT_ADC0SS3);
+    MAP_ADCIntEnable(ADC0_BASE, 3);
+}
+
+void t0A_ISR(void) {
+    TimerIntClear(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
+    ADCProcessorTrigger(ADC0_BASE, 3);
+}
+
+void adc0ss3_ISR(void) {
+    ADCIntClear(ADC0_BASE, 3);
+    ADCSequenceDataGet(ADC0_BASE, 3, &ui32Value);
+}
+
+int main() {
+    ConfigureUART();
+
+    // UARTprintf("\rT1: %c  T2: %c", cOne, cTwo);
+    UARTprintf("uartprintf testing\n");
+
+    initHardware();
+
+    while (1) {
+        // 0-3.3v mapped linear to 0 - 2^12-1 ie 4095
+        UARTprintf("ADC: %d\n", ui32Value);
+        /* SysCtlDelay(SysCtlClockGet() / 3); // ~1 second delay */
+    }
+}
