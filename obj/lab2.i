@@ -535,6 +535,8 @@ extern void TimerUpdateMode(uint32_t ui32Base, uint32_t ui32Timer,
                             uint32_t ui32Config);
 # 69 "lab2.c" 2
 
+
+
 void ConfigureUART(void) {
 
 
@@ -579,7 +581,7 @@ void initADC0SS3();
 void initInterrupts();
 # 22 "lab2.h"
 void adc0ss3_ISR();
-# 100 "lab2.c" 2
+# 102 "lab2.c" 2
 
 volatile uint32_t clkConfig = 0;
 void initADC0SS3() {
@@ -590,7 +592,7 @@ void initADC0SS3() {
     while (!SysCtlPeripheralReady(0xf0003800)) {
     }
     clkConfig = ADCClockConfigGet(0x40038000, 0);
-# 118 "lab2.c"
+# 120 "lab2.c"
     UARTprintf("Clock config: %x\n", clkConfig);
 
     SysCtlPeripheralEnable(0xf0000804);
@@ -603,9 +605,9 @@ void initADC0SS3() {
 
 
     ADCSequenceConfigure(0x40038000, 3, 0x00000005, 0);
-# 157 "lab2.c"
+# 159 "lab2.c"
     ADCSequenceStepConfigure(0x40038000, 3, 0,
-                             0x00000020 | 0x00000040 | 0x00000000);
+                             0x00000020 | 0x00000040 | 0x00000080);
 
 
     ADCSequenceEnable(0x40038000, 3);
@@ -623,6 +625,12 @@ void initHardware() {
 
 
 
+
+    SysCtlPeripheralEnable(0xf0000805);
+
+    GPIOPinTypeGPIOOutput(0x40025000,
+                          0x00000002 | 0x00000004 | 0x00000008);
+
     initADC0SS3();
     initT0A();
     initInterrupts();
@@ -633,7 +641,7 @@ volatile uint32_t ui32Value = 0;
 
 void initT0A() {
     SysCtlPeripheralEnable(0xf0000400);
-# 194 "lab2.c"
+# 202 "lab2.c"
     TimerConfigure(0x40030000, 0x00000022);
 
 
@@ -642,15 +650,15 @@ void initT0A() {
 
     uint32_t systemClk = SysCtlClockGet();
     UARTprintf("system clk rate: %d\n", systemClk);
-# 215 "lab2.c"
-    TimerLoadSet(0x40030000, 0x000000ff, (SysCtlClockGet() / 16000) - 1);
+# 223 "lab2.c"
+    TimerLoadSet(0x40030000, 0x000000ff, (SysCtlClockGet() / 160000) - 1);
 
 
 
     TimerControlTrigger(0x40030000, 0x000000ff, 
-# 219 "lab2.c" 3 4
+# 227 "lab2.c" 3 4
                                              1
-# 219 "lab2.c"
+# 227 "lab2.c"
                                                  );
 
 
@@ -672,16 +680,30 @@ void initInterrupts() {
 
 
 
+
     IntEnable(33);
     ADCIntEnable(0x40038000, 3);
 }
 
 void adc0ss3_ISR(void) {
 
+
+    
+# 256 "lab2.c" 3 4
+   _Bool 
+# 256 "lab2.c"
+        uf = ADCSequenceUnderflow(0x40038000, 3);
+    if (uf) {
+
+        GPIOPinWrite(0x40025000, 0x00000002 | 0x00000004 | 0x00000008,
+                     0b00001110);
+        ADCSequenceUnderflowClear(0x40038000, 3);
+    }
     ADCIntClear(0x40038000, 3);
     ADCSequenceDataGet(0x40038000, 3, &ui32Value);
 }
 
+uint32_t ui32TempValueC = 0;
 int main() {
     ConfigureUART();
 
@@ -693,6 +715,8 @@ int main() {
     while (1) {
 
         UARTprintf("ADC: %d\n", ui32Value);
+        ui32TempValueC = (1475 - ((2475 * ui32Value)) / 4096) / 10;
+        UARTprintf("Temp: %d\n", ui32TempValueC);
         SysCtlDelay(SysCtlClockGet() / 3);
     }
 }

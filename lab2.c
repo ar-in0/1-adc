@@ -67,6 +67,8 @@
 
 #include "driverlib/timer.h"
 
+#define COLOUR_WHITE 0b00001110
+
 void ConfigureUART(void) {
     //
     // Enable the GPIO Peripheral used by the UART.
@@ -155,7 +157,7 @@ void initADC0SS3() {
     // (delay).Then again, potential gains from precision of sample due software
     // averaging from larger fifo may be more important for the app.
     ADCSequenceStepConfigure(ADC0_BASE, 3, 0,
-                             ADC_CTL_END | ADC_CTL_IE | ADC_CTL_CH0);
+                             ADC_CTL_END | ADC_CTL_IE | ADC_CTL_TS);
 
     // enable sequencer ss3 i.e  fifo depth 1
     ADCSequenceEnable(ADC0_BASE, 3);
@@ -173,6 +175,12 @@ void initHardware() {
 
     /* SysCtlClockSet(SYSCTL_SYSDIV_1 | SYSCTL_USE_OSC | SYSCTL_OSC_INT | */
     /*                SYSCTL_XTAL_16MHZ); */
+
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOF);
+
+    GPIOPinTypeGPIOOutput(GPIO_PORTF_BASE,
+                          GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3);
+
     initADC0SS3();
     initT0A(); // timer init
     initInterrupts();
@@ -212,7 +220,7 @@ void initT0A() {
     // There is potentially off-by-one-clk cycle error if we're not
     // careful. Is interrupt fired at the clock cycle falling eddge
     // when counter is zero?
-    TimerLoadSet(TIMER0_BASE, TIMER_A, (SysCtlClockGet() / 16000) - 1);
+    TimerLoadSet(TIMER0_BASE, TIMER_A, (SysCtlClockGet() / 160000) - 1);
 
     // enable timer->ADC trigger without CPU,
     // interrupt handler not needed
@@ -244,10 +252,19 @@ void initInterrupts() {
 
 void adc0ss3_ISR(void) {
     /* UARTprintf("In adc0ss3_ISR\n"); */
+    // check for underflow 3 = sequenceNUm= index of sequencer
+    bool uf = ADCSequenceUnderflow(ADC0_BASE, 3);
+    if (uf) {
+        // light led
+        GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3,
+                     COLOUR_WHITE);
+        ADCSequenceUnderflowClear(ADC0_BASE, 3);
+    }
     ADCIntClear(ADC0_BASE, 3);
     ADCSequenceDataGet(ADC0_BASE, 3, &ui32Value);
 }
 
+uint32_t ui32TempValueC = 0;
 int main() {
     ConfigureUART();
 
@@ -259,6 +276,8 @@ int main() {
     while (1) {
         // 0-3.3v mapped linear to 0 - 2^12-1 ie 4095
         UARTprintf("ADC: %d\n", ui32Value);
+        ui32TempValueC = (1475 - ((2475 * ui32Value)) / 4096) / 10;
+        UARTprintf("Temp: %d\n", ui32TempValueC);
         SysCtlDelay(SysCtlClockGet() / 3); // ~1 second delay
     }
 }
