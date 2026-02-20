@@ -577,15 +577,7 @@ void initADC0SS3();
 
 
 void initInterrupts();
-
-
-
-
-
-
-void t0A_ISR();
-
-
+# 22 "lab2.h"
 void adc0ss3_ISR();
 # 100 "lab2.c" 2
 
@@ -610,7 +602,7 @@ void initADC0SS3() {
 
 
 
-    ADCSequenceConfigure(0x40038000, 3, 0x00000000, 0);
+    ADCSequenceConfigure(0x40038000, 3, 0x00000005, 0);
 # 157 "lab2.c"
     ADCSequenceStepConfigure(0x40038000, 3, 0,
                              0x00000020 | 0x00000040 | 0x00000000);
@@ -637,7 +629,7 @@ void initHardware() {
 }
 
 
-uint32_t ui32Value = 0;
+volatile uint32_t ui32Value = 0;
 
 void initT0A() {
     SysCtlPeripheralEnable(0xf0000400);
@@ -650,8 +642,16 @@ void initT0A() {
 
     uint32_t systemClk = SysCtlClockGet();
     UARTprintf("system clk rate: %d\n", systemClk);
-# 214 "lab2.c"
+# 215 "lab2.c"
     TimerLoadSet(0x40030000, 0x000000ff, (SysCtlClockGet() / 16000) - 1);
+
+
+
+    TimerControlTrigger(0x40030000, 0x000000ff, 
+# 219 "lab2.c" 3 4
+                                             1
+# 219 "lab2.c"
+                                                 );
 
 
 
@@ -663,26 +663,21 @@ void initT0A() {
 
 
 void initInterrupts() {
-    TimerIntRegister(0x40030000, 0x000000ff, &t0A_ISR);
-
 
     ADCIntRegister(0x40038000, 3, &adc0ss3_ISR);
 
     IntMasterEnable();
 
-    IntEnable(35);
-    TimerIntEnable(0x40030000, 0x00000001);
+
+
+
 
     IntEnable(33);
     ADCIntEnable(0x40038000, 3);
 }
 
-void t0A_ISR(void) {
-    TimerIntClear(0x40030000, 0x00000001);
-    ADCProcessorTrigger(0x40038000, 3);
-}
-
 void adc0ss3_ISR(void) {
+
     ADCIntClear(0x40038000, 3);
     ADCSequenceDataGet(0x40038000, 3, &ui32Value);
 }
@@ -698,6 +693,6 @@ int main() {
     while (1) {
 
         UARTprintf("ADC: %d\n", ui32Value);
-
+        SysCtlDelay(SysCtlClockGet() / 3);
     }
 }

@@ -126,7 +126,7 @@ void initADC0SS3() {
     // Request a conversion from the cpu, via ADCTrigger()
     // Assign highest priority (0)
     // Later: See ADC_TRIGGER_TIMER
-    ADCSequenceConfigure(ADC0_BASE, 3, ADC_TRIGGER_PROCESSOR, 0);
+    ADCSequenceConfigure(ADC0_BASE, 3, ADC_TRIGGER_TIMER, 0);
 
     // for ss3, only 1 sample can be in the buffer. ADC_CTL_END is redundant if
     // we havev CTL_IE.
@@ -179,7 +179,7 @@ void initHardware() {
 }
 
 // 32 bit value read by adcget, first 12 bits are the sample value
-uint32_t ui32Value = 0;
+volatile uint32_t ui32Value = 0;
 
 void initT0A() {
     MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_TIMER0);
@@ -210,39 +210,40 @@ void initT0A() {
     // we have n/f_system = 1/f_sample, i.e n = f_system/f_sample
     // ---
     // There is potentially off-by-one-clk cycle error if we're not
-    // careful.
+    // careful. Is interrupt fired at the clock cycle falling eddge
+    // when counter is zero?
     TimerLoadSet(TIMER0_BASE, TIMER_A, (SysCtlClockGet() / 16000) - 1);
+
+    // enable timer->ADC trigger without CPU,
+    // interrupt handler not needed
+    TimerControlTrigger(TIMER0_BASE, TIMER_A, true);
 
     // enable timer. Note that timer interrupts arent yet
     // setup
     TimerEnable(TIMER0_BASE, TIMER_A);
 }
 
-// observe: register interrupts before enbaling
+// observe: register interrupts before enabling
 // interrupts
 // also: enable interrutps globally before
 // enabling peripheral interrupts
 void initInterrupts() {
-    TimerIntRegister(TIMER0_BASE, TIMER_A, &t0A_ISR);
-
     // adc0, ss 3
     ADCIntRegister(ADC0_BASE, 3, &adc0ss3_ISR);
 
     MAP_IntMasterEnable();
 
-    MAP_IntEnable(INT_TIMER0A);
-    MAP_TimerIntEnable(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
+    // these are maing init hardware fail for some reason.
+    // Need to setsequence() with correct trigger.
+    /* MAP_IntEnable(INT_TIMER0A); */
+    /* MAP_TimerIntEnable(TIMER0_BASE, TIMER_TIMA_TIMEOUT); */
 
     MAP_IntEnable(INT_ADC0SS3);
     MAP_ADCIntEnable(ADC0_BASE, 3);
 }
 
-void t0A_ISR(void) {
-    TimerIntClear(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
-    ADCProcessorTrigger(ADC0_BASE, 3);
-}
-
 void adc0ss3_ISR(void) {
+    /* UARTprintf("In adc0ss3_ISR\n"); */
     ADCIntClear(ADC0_BASE, 3);
     ADCSequenceDataGet(ADC0_BASE, 3, &ui32Value);
 }
@@ -258,6 +259,9 @@ int main() {
     while (1) {
         // 0-3.3v mapped linear to 0 - 2^12-1 ie 4095
         UARTprintf("ADC: %d\n", ui32Value);
-        /* SysCtlDelay(SysCtlClockGet() / 3); // ~1 second delay */
+        SysCtlDelay(SysCtlClockGet() / 3); // ~1 second delay
     }
 }
+
+// ADC_TRIGGER_TIMER: adc triggered by a timer directly.
+// ADC_TRIGGER_PROCESSOR: adc triggered by iterrupt handler adctrigger() cpu

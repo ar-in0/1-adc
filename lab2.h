@@ -16,7 +16,7 @@ void initInterrupts();
 
 // responds to timer interrupt set to
 // desired sample period
-void t0A_ISR();
+/* void t0A_ISR(); */
 
 // responds to the 'conversion done' interrupt
 void adc0ss3_ISR();
