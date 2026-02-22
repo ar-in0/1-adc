@@ -25,50 +25,50 @@
 	.type	adc0ss3_ISR, %function
 adc0ss3_ISR:
 .LFB5:
-	.loc 1 253 24 view -0
+	.loc 1 255 24 view -0
 	.cfi_startproc
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	.loc 1 256 4 view .LVU1
-	.loc 1 253 24 is_stmt 0 view .LVU2
+	.loc 1 258 4 view .LVU1
+	.loc 1 255 24 is_stmt 0 view .LVU2
 	push	{r3, lr}
 	.cfi_def_cfa_offset 8
 	.cfi_offset 3, -8
 	.cfi_offset 14, -4
-	.loc 1 256 14 view .LVU3
+	.loc 1 258 14 view .LVU3
 	ldr	r0, .L6
 	movs	r1, #3
 	bl	ADCSequenceUnderflow
 .LVL0:
-	.loc 1 257 5 is_stmt 1 view .LVU4
-	.loc 1 257 8 is_stmt 0 view .LVU5
+	.loc 1 259 5 is_stmt 1 view .LVU4
+	.loc 1 259 8 is_stmt 0 view .LVU5
 	cbz	r0, .L2
-	.loc 1 259 9 is_stmt 1 view .LVU6
+	.loc 1 261 9 is_stmt 1 view .LVU6
 	movs	r2, #14
 	ldr	r0, .L6+4
 .LVL1:
-	.loc 1 259 9 is_stmt 0 view .LVU7
+	.loc 1 261 9 is_stmt 0 view .LVU7
 	mov	r1, r2
 	bl	GPIOPinWrite
 .LVL2:
-	.loc 1 261 9 is_stmt 1 view .LVU8
+	.loc 1 263 9 is_stmt 1 view .LVU8
 	ldr	r0, .L6
 	movs	r1, #3
 	bl	ADCSequenceUnderflowClear
 .LVL3:
 .L2:
-	.loc 1 263 5 view .LVU9
+	.loc 1 265 5 view .LVU9
 	ldr	r0, .L6
 	movs	r1, #3
 	bl	ADCIntClear
 .LVL4:
-	.loc 1 264 5 view .LVU10
-	.loc 1 265 1 is_stmt 0 view .LVU11
+	.loc 1 266 5 view .LVU10
+	.loc 1 267 1 is_stmt 0 view .LVU11
 	pop	{r3, lr}
 	.cfi_restore 14
 	.cfi_restore 3
 	.cfi_def_cfa_offset 0
-	.loc 1 264 5 view .LVU12
+	.loc 1 266 5 view .LVU12
 	ldr	r2, .L6+8
 	ldr	r0, .L6
 	movs	r1, #3
@@ -301,44 +301,35 @@ initT0A:
 	.loc 1 209 5 is_stmt 0 view .LVU57
 	bl	UARTprintf
 .LVL28:
-	.loc 1 223 5 is_stmt 1 view .LVU58
-	.loc 1 223 43 is_stmt 0 view .LVU59
-	bl	SysCtlClockGet
-.LVL29:
-	.loc 1 223 5 discriminator 1 view .LVU60
-	movs	r1, #255
-	.loc 1 223 60 discriminator 1 view .LVU61
-	ldr	r2, .L18+12
-	udiv	r2, r0, r2
-	.loc 1 223 5 discriminator 1 view .LVU62
+	.loc 1 225 5 is_stmt 1 view .LVU58
 	mov	r0, r4
-	subs	r2, r2, #1
+	movs	r2, #80
+	movs	r1, #255
 	bl	TimerLoadSet
-.LVL30:
-	.loc 1 227 5 is_stmt 1 view .LVU63
+.LVL29:
+	.loc 1 228 5 view .LVU59
 	mov	r0, r4
 	movs	r1, #255
 	movs	r2, #1
 	bl	TimerControlTrigger
-.LVL31:
-	.loc 1 231 5 view .LVU64
+.LVL30:
+	.loc 1 233 5 view .LVU60
 	mov	r0, r4
 	movs	r1, #255
-	.loc 1 232 1 is_stmt 0 view .LVU65
+	.loc 1 234 1 is_stmt 0 view .LVU61
 	pop	{r4, lr}
 	.cfi_restore 14
 	.cfi_restore 4
 	.cfi_def_cfa_offset 0
-	.loc 1 231 5 view .LVU66
+	.loc 1 233 5 view .LVU62
 	b	TimerEnable
-.LVL32:
+.LVL31:
 .L19:
 	.align	2
 .L18:
 	.word	1073938432
 	.word	-268434432
 	.word	.LC2
-	.word	160000
 	.cfi_endproc
 .LFE3:
 	.size	initT0A, .-initT0A
@@ -350,41 +341,41 @@ initT0A:
 	.type	initInterrupts, %function
 initInterrupts:
 .LFB4:
-	.loc 1 238 23 is_stmt 1 view -0
+	.loc 1 240 23 is_stmt 1 view -0
 	.cfi_startproc
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	.loc 1 240 5 view .LVU68
-	.loc 1 238 23 is_stmt 0 view .LVU69
+	.loc 1 242 5 view .LVU64
+	.loc 1 240 23 is_stmt 0 view .LVU65
 	push	{r4, lr}
 	.cfi_def_cfa_offset 8
 	.cfi_offset 4, -8
 	.cfi_offset 14, -4
-	.loc 1 240 5 view .LVU70
+	.loc 1 242 5 view .LVU66
 	ldr	r4, .L21
 	ldr	r2, .L21+4
 	movs	r1, #3
 	mov	r0, r4
 	bl	ADCIntRegister
-.LVL33:
-	.loc 1 242 5 is_stmt 1 view .LVU71
+.LVL32:
+	.loc 1 244 5 is_stmt 1 view .LVU67
 	bl	IntMasterEnable
-.LVL34:
-	.loc 1 249 5 view .LVU72
+.LVL33:
+	.loc 1 251 5 view .LVU68
 	movs	r0, #33
 	bl	IntEnable
-.LVL35:
-	.loc 1 250 5 view .LVU73
+.LVL34:
+	.loc 1 252 5 view .LVU69
 	mov	r0, r4
 	movs	r1, #3
-	.loc 1 251 1 is_stmt 0 view .LVU74
+	.loc 1 253 1 is_stmt 0 view .LVU70
 	pop	{r4, lr}
 	.cfi_restore 14
 	.cfi_restore 4
 	.cfi_def_cfa_offset 0
-	.loc 1 250 5 view .LVU75
+	.loc 1 252 5 view .LVU71
 	b	ADCIntEnable
-.LVL36:
+.LVL35:
 .L22:
 	.align	2
 .L21:
@@ -405,40 +396,40 @@ initHardware:
 	.cfi_startproc
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	.loc 1 173 5 view .LVU77
-	.loc 1 166 21 is_stmt 0 view .LVU78
+	.loc 1 173 5 view .LVU73
+	.loc 1 166 21 is_stmt 0 view .LVU74
 	push	{r3, lr}
 	.cfi_def_cfa_offset 8
 	.cfi_offset 3, -8
 	.cfi_offset 14, -4
-	.loc 1 173 5 view .LVU79
+	.loc 1 173 5 view .LVU75
 	ldr	r0, .L24
 	bl	SysCtlClockSet
-.LVL37:
-	.loc 1 179 5 is_stmt 1 view .LVU80
+.LVL36:
+	.loc 1 179 5 is_stmt 1 view .LVU76
 	ldr	r0, .L24+4
 	bl	SysCtlPeripheralEnable
-.LVL38:
-	.loc 1 181 5 view .LVU81
+.LVL37:
+	.loc 1 181 5 view .LVU77
 	ldr	r0, .L24+8
 	movs	r1, #14
 	bl	GPIOPinTypeGPIOOutput
-.LVL39:
-	.loc 1 184 5 view .LVU82
+.LVL38:
+	.loc 1 184 5 view .LVU78
 	bl	initADC0SS3
-.LVL40:
-	.loc 1 185 5 view .LVU83
+.LVL39:
+	.loc 1 185 5 view .LVU79
 	bl	initT0A
-.LVL41:
-	.loc 1 186 5 view .LVU84
-	.loc 1 187 1 is_stmt 0 view .LVU85
+.LVL40:
+	.loc 1 186 5 view .LVU80
+	.loc 1 187 1 is_stmt 0 view .LVU81
 	pop	{r3, lr}
 	.cfi_restore 14
 	.cfi_restore 3
 	.cfi_def_cfa_offset 0
-	.loc 1 186 5 view .LVU86
+	.loc 1 186 5 view .LVU82
 	b	initInterrupts
-.LVL42:
+.LVL41:
 .L25:
 	.align	2
 .L24:
@@ -464,69 +455,59 @@ initHardware:
 	.type	main, %function
 main:
 .LFB6:
-	.loc 1 268 12 is_stmt 1 view -0
+	.loc 1 270 12 is_stmt 1 view -0
 	.cfi_startproc
 	@ Volatile: function does not return.
 	@ args = 0, pretend = 0, frame = 0
 	@ frame_needed = 0, uses_anonymous_args = 0
-	.loc 1 269 5 view .LVU88
-	.loc 1 268 12 is_stmt 0 view .LVU89
+	.loc 1 271 5 view .LVU84
+	.loc 1 270 12 is_stmt 0 view .LVU85
 	push	{r3, lr}
 	.cfi_def_cfa_offset 8
 	.cfi_offset 3, -8
 	.cfi_offset 14, -4
-	.loc 1 269 5 view .LVU90
+	.loc 1 271 5 view .LVU86
 	bl	ConfigureUART
-.LVL43:
-	.loc 1 272 5 is_stmt 1 view .LVU91
+.LVL42:
+	.loc 1 274 5 is_stmt 1 view .LVU87
 	ldr	r0, .L28
-	.loc 1 278 9 is_stmt 0 view .LVU92
+	.loc 1 280 9 is_stmt 0 view .LVU88
 	ldr	r4, .L28+4
 	ldr	r6, .L28+8
-	.loc 1 280 9 view .LVU93
+	.loc 1 282 9 discriminator 1 view .LVU89
 	ldr	r5, .L28+12
-	.loc 1 272 5 view .LVU94
+	.loc 1 274 5 view .LVU90
 	bl	UARTprintf
-.LVL44:
-	.loc 1 274 5 is_stmt 1 view .LVU95
+.LVL43:
+	.loc 1 276 5 is_stmt 1 view .LVU91
 	bl	initHardware
-.LVL45:
+.LVL44:
 .L27:
-	.loc 1 276 5 view .LVU96
-	.loc 1 278 9 view .LVU97
+	.loc 1 278 5 view .LVU92
+	.loc 1 280 9 view .LVU93
 	ldr	r1, [r4]
 	mov	r0, r6
 	bl	UARTprintf
-.LVL46:
-	.loc 1 279 9 view .LVU98
-	.loc 1 279 41 is_stmt 0 view .LVU99
+.LVL45:
+	.loc 1 281 9 view .LVU94
+	.loc 1 281 41 is_stmt 0 view .LVU95
 	ldr	r3, [r4]
 	movw	r2, #2475
 	muls	r3, r2, r3
-	.loc 1 279 32 view .LVU100
+	.loc 1 281 32 view .LVU96
 	movw	r1, #1475
-	.loc 1 280 9 view .LVU101
-	mov	r0, r5
-	.loc 1 279 32 view .LVU102
 	sub	r1, r1, r3, lsr #12
-	.loc 1 279 63 view .LVU103
+	.loc 1 282 9 discriminator 1 view .LVU97
+	mov	r0, r5
+	.loc 1 281 63 view .LVU98
 	movs	r3, #10
 	udiv	r1, r1, r3
-	.loc 1 279 24 view .LVU104
+	.loc 1 281 24 view .LVU99
 	str	r1, [r4, #8]
-	.loc 1 280 9 is_stmt 1 view .LVU105
+	.loc 1 282 9 is_stmt 1 discriminator 1 view .LVU100
 	bl	UARTprintf
-.LVL47:
-	.loc 1 281 9 discriminator 1 view .LVU106
-	.loc 1 281 21 is_stmt 0 discriminator 1 view .LVU107
-	bl	SysCtlClockGet
-.LVL48:
-	.loc 1 281 9 discriminator 1 view .LVU108
-	movs	r3, #3
-	udiv	r0, r0, r3
-	bl	SysCtlDelay
-.LVL49:
-	.loc 1 276 11 is_stmt 1 view .LVU109
+.LVL46:
+	.loc 1 278 11 view .LVU101
 	b	.L27
 .L29:
 	.align	2
@@ -559,25 +540,25 @@ ui32TempValueC:
 	.text
 .Letext0:
 	.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
-	.file 3 "/home/armaan/ti/tivaware/driverlib/sysctl.h"
-	.file 4 "/home/armaan/ti/tivaware/driverlib/adc.h"
-	.file 5 "/home/armaan/ti/tivaware/driverlib/gpio.h"
-	.file 6 "/home/armaan/ti/tivaware/driverlib/interrupt.h"
-	.file 7 "/home/armaan/ti/tivaware/driverlib/timer.h"
+	.file 3 "/home/armaan/ti/tivaware/driverlib/adc.h"
+	.file 4 "/home/armaan/ti/tivaware/driverlib/gpio.h"
+	.file 5 "/home/armaan/ti/tivaware/driverlib/interrupt.h"
+	.file 6 "/home/armaan/ti/tivaware/driverlib/timer.h"
+	.file 7 "/home/armaan/ti/tivaware/driverlib/sysctl.h"
 	.file 8 "/home/armaan/ti/tivaware/utils/uartstdio.h"
 	.file 9 "/home/armaan/ti/tivaware/driverlib/uart.h"
 	.section	.debug_info,"",%progbits
 .Ldebug_info0:
-	.4byte	0x860
+	.4byte	0x835
 	.2byte	0x5
 	.byte	0x1
 	.byte	0x4
 	.4byte	.Ldebug_abbrev0
 	.uleb128 0xe
-	.4byte	.LASF54
+	.4byte	.LASF53
 	.byte	0xc
+	.4byte	.LASF54
 	.4byte	.LASF55
-	.4byte	.LASF56
 	.4byte	.LLRL2
 	.4byte	0
 	.4byte	.Ldebug_line0
@@ -655,61 +636,53 @@ ui32TempValueC:
 	.uleb128 0x11
 	.4byte	.LASF14
 	.byte	0x1
-	.2byte	0x10b
+	.2byte	0x10d
 	.byte	0xa
 	.4byte	0x66
 	.uleb128 0x5
 	.byte	0x3
 	.4byte	ui32TempValueC
-	.uleb128 0x7
-	.4byte	.LASF15
-	.byte	0x3
-	.2byte	0x277
-	.4byte	0xd7
-	.uleb128 0x2
-	.4byte	0x66
-	.byte	0
 	.uleb128 0x9
-	.4byte	.LASF19
-	.byte	0x4
+	.4byte	.LASF18
+	.byte	0x3
 	.2byte	0x10f
 	.byte	0x10
 	.4byte	0x34
-	.4byte	0xf8
+	.4byte	0xe6
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
-	.4byte	0xf8
+	.4byte	0xe6
 	.byte	0
 	.uleb128 0xc
 	.4byte	0x66
 	.uleb128 0x4
-	.4byte	.LASF16
-	.byte	0x4
+	.4byte	.LASF15
+	.byte	0x3
 	.byte	0xff
-	.4byte	0x113
+	.4byte	0x101
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
-	.uleb128 0x7
-	.4byte	.LASF17
-	.byte	0x4
+	.uleb128 0x6
+	.4byte	.LASF16
+	.byte	0x3
 	.2byte	0x10d
-	.4byte	0x12a
+	.4byte	0x118
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x4
-	.4byte	.LASF18
-	.byte	0x5
+	.4byte	.LASF17
+	.byte	0x4
 	.byte	0xa0
-	.4byte	0x145
+	.4byte	0x133
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
@@ -718,12 +691,22 @@ ui32TempValueC:
 	.4byte	0x4d
 	.byte	0
 	.uleb128 0x9
-	.4byte	.LASF20
-	.byte	0x4
+	.4byte	.LASF19
+	.byte	0x3
 	.2byte	0x10b
 	.byte	0x10
 	.4byte	0x34
-	.4byte	0x161
+	.4byte	0x14f
+	.uleb128 0x2
+	.4byte	0x66
+	.uleb128 0x2
+	.4byte	0x66
+	.byte	0
+	.uleb128 0x4
+	.4byte	.LASF20
+	.byte	0x3
+	.byte	0xfc
+	.4byte	0x165
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
@@ -731,74 +714,64 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x4
 	.4byte	.LASF21
-	.byte	0x4
-	.byte	0xfc
-	.4byte	0x177
-	.uleb128 0x2
-	.4byte	0x66
-	.uleb128 0x2
-	.4byte	0x66
-	.byte	0
-	.uleb128 0x4
-	.4byte	.LASF22
-	.byte	0x6
+	.byte	0x5
 	.byte	0x4c
-	.4byte	0x188
+	.4byte	0x176
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x12
-	.4byte	.LASF28
-	.byte	0x6
+	.4byte	.LASF27
+	.byte	0x5
 	.byte	0x43
 	.byte	0xc
-	.4byte	0x194
+	.4byte	0x182
 	.uleb128 0x5
 	.byte	0x1
 	.byte	0x2
-	.4byte	.LASF23
+	.4byte	.LASF22
 	.uleb128 0x4
-	.4byte	.LASF24
-	.byte	0x4
+	.4byte	.LASF23
+	.byte	0x3
 	.byte	0xf8
-	.4byte	0x1b6
+	.4byte	0x1a4
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
-	.4byte	0x1b6
+	.4byte	0x1a4
 	.byte	0
 	.uleb128 0xc
-	.4byte	0x1bb
+	.4byte	0x1a9
 	.uleb128 0x13
 	.uleb128 0x4
-	.4byte	.LASF25
-	.byte	0x7
+	.4byte	.LASF24
+	.byte	0x6
 	.byte	0xf5
-	.4byte	0x1d2
+	.4byte	0x1c0
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x4
-	.4byte	.LASF26
-	.byte	0x7
+	.4byte	.LASF25
+	.byte	0x6
 	.byte	0xfa
-	.4byte	0x1ed
+	.4byte	0x1db
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
-	.4byte	0x194
+	.4byte	0x182
 	.byte	0
-	.uleb128 0x7
-	.4byte	.LASF27
-	.byte	0x7
+	.uleb128 0x6
+	.4byte	.LASF26
+	.byte	0x6
 	.2byte	0x10a
-	.4byte	0x209
+	.4byte	0x1f7
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
@@ -807,54 +780,54 @@ ui32TempValueC:
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x14
-	.4byte	.LASF29
-	.byte	0x3
+	.4byte	.LASF28
+	.byte	0x7
 	.2byte	0x27b
 	.byte	0x11
 	.4byte	0x66
 	.uleb128 0x4
-	.4byte	.LASF30
-	.byte	0x7
+	.4byte	.LASF29
+	.byte	0x6
 	.byte	0xf7
-	.4byte	0x22c
+	.4byte	0x21a
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x4
-	.4byte	.LASF31
-	.byte	0x5
+	.4byte	.LASF30
+	.byte	0x4
 	.byte	0xab
+	.4byte	0x230
+	.uleb128 0x2
+	.4byte	0x66
+	.uleb128 0x2
+	.4byte	0x4d
+	.byte	0
+	.uleb128 0x6
+	.4byte	.LASF31
+	.byte	0x7
+	.2byte	0x27a
 	.4byte	0x242
 	.uleb128 0x2
 	.4byte	0x66
-	.uleb128 0x2
-	.4byte	0x4d
 	.byte	0
-	.uleb128 0x7
+	.uleb128 0x6
 	.4byte	.LASF32
 	.byte	0x3
-	.2byte	0x27a
-	.4byte	0x254
-	.uleb128 0x2
-	.4byte	0x66
-	.byte	0
-	.uleb128 0x7
-	.4byte	.LASF33
-	.byte	0x4
 	.2byte	0x100
-	.4byte	0x26b
+	.4byte	0x259
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
-	.uleb128 0x7
-	.4byte	.LASF34
-	.byte	0x4
+	.uleb128 0x6
+	.4byte	.LASF33
+	.byte	0x3
 	.2byte	0x104
-	.4byte	0x28c
+	.4byte	0x27a
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
@@ -864,11 +837,11 @@ ui32TempValueC:
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
-	.uleb128 0x7
-	.4byte	.LASF35
-	.byte	0x4
+	.uleb128 0x6
+	.4byte	.LASF34
+	.byte	0x3
 	.2byte	0x102
-	.4byte	0x2ad
+	.4byte	0x29b
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
@@ -879,61 +852,71 @@ ui32TempValueC:
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x4
-	.4byte	.LASF36
-	.byte	0x5
+	.4byte	.LASF35
+	.byte	0x4
 	.byte	0xa2
-	.4byte	0x2c3
+	.4byte	0x2b1
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x4d
 	.byte	0
 	.uleb128 0x9
-	.4byte	.LASF37
-	.byte	0x4
+	.4byte	.LASF36
+	.byte	0x3
 	.2byte	0x121
 	.byte	0x11
 	.4byte	0x66
-	.4byte	0x2df
+	.4byte	0x2cd
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
-	.4byte	0xf8
+	.4byte	0xe6
 	.byte	0
 	.uleb128 0x9
-	.4byte	.LASF38
-	.byte	0x3
+	.4byte	.LASF37
+	.byte	0x7
 	.2byte	0x259
 	.byte	0xc
-	.4byte	0x194
-	.4byte	0x2f6
+	.4byte	0x182
+	.4byte	0x2e4
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
 	.uleb128 0x4
-	.4byte	.LASF39
+	.4byte	.LASF38
 	.byte	0x8
 	.byte	0x41
-	.4byte	0x308
+	.4byte	0x2f6
 	.uleb128 0x2
-	.4byte	0x308
+	.4byte	0x2f6
 	.uleb128 0x15
 	.byte	0
 	.uleb128 0xc
-	.4byte	0x314
+	.4byte	0x302
 	.uleb128 0x5
 	.byte	0x1
 	.byte	0x8
-	.4byte	.LASF40
+	.4byte	.LASF39
 	.uleb128 0x16
-	.4byte	0x30d
+	.4byte	0x2fb
 	.uleb128 0x4
-	.4byte	.LASF41
+	.4byte	.LASF40
 	.byte	0x8
 	.byte	0x3d
-	.4byte	0x334
+	.4byte	0x322
 	.uleb128 0x2
 	.4byte	0x66
+	.uleb128 0x2
+	.4byte	0x66
+	.uleb128 0x2
+	.4byte	0x66
+	.byte	0
+	.uleb128 0x4
+	.4byte	.LASF41
+	.byte	0x9
+	.byte	0xef
+	.4byte	0x338
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
@@ -941,58 +924,48 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x4
 	.4byte	.LASF42
-	.byte	0x9
-	.byte	0xef
-	.4byte	0x34a
-	.uleb128 0x2
-	.4byte	0x66
-	.uleb128 0x2
-	.4byte	0x66
-	.byte	0
-	.uleb128 0x4
-	.4byte	.LASF43
-	.byte	0x5
+	.byte	0x4
 	.byte	0xb7
-	.4byte	0x360
+	.4byte	0x34e
 	.uleb128 0x2
 	.4byte	0x66
 	.uleb128 0x2
 	.4byte	0x4d
 	.byte	0
 	.uleb128 0x4
-	.4byte	.LASF44
-	.byte	0x5
+	.4byte	.LASF43
+	.byte	0x4
 	.byte	0xa1
+	.4byte	0x35f
+	.uleb128 0x2
+	.4byte	0x66
+	.byte	0
+	.uleb128 0x6
+	.4byte	.LASF44
+	.byte	0x7
+	.2byte	0x25d
 	.4byte	0x371
 	.uleb128 0x2
 	.4byte	0x66
 	.byte	0
-	.uleb128 0x7
-	.4byte	.LASF45
-	.byte	0x3
-	.2byte	0x25d
-	.4byte	0x383
-	.uleb128 0x2
-	.4byte	0x66
-	.byte	0
 	.uleb128 0x17
-	.4byte	.LASF46
+	.4byte	.LASF45
 	.byte	0x1
-	.2byte	0x10c
+	.2byte	0x10e
 	.byte	0x5
 	.4byte	0x84
 	.4byte	.LFB6
 	.4byte	.LFE6-.LFB6
 	.uleb128 0x1
 	.byte	0x9c
-	.4byte	0x402
-	.uleb128 0x6
-	.4byte	.LVL43
-	.4byte	0x7a0
+	.4byte	0x3da
+	.uleb128 0x7
+	.4byte	.LVL42
+	.4byte	0x775
 	.uleb128 0x3
-	.4byte	.LVL44
-	.4byte	0x2f6
-	.4byte	0x3be
+	.4byte	.LVL43
+	.4byte	0x2e4
+	.4byte	0x3ac
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1000,13 +973,13 @@ ui32TempValueC:
 	.byte	0x3
 	.4byte	.LC3
 	.byte	0
-	.uleb128 0x6
-	.4byte	.LVL45
-	.4byte	0x605
+	.uleb128 0x7
+	.4byte	.LVL44
+	.4byte	0x5da
 	.uleb128 0x3
-	.4byte	.LVL46
-	.4byte	0x2f6
-	.4byte	0x3db
+	.4byte	.LVL45
+	.4byte	0x2e4
+	.4byte	0x3c9
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1014,10 +987,9 @@ ui32TempValueC:
 	.byte	0x76
 	.sleb128 0
 	.byte	0
-	.uleb128 0x3
-	.4byte	.LVL47
-	.4byte	0x2f6
-	.4byte	0x3ef
+	.uleb128 0x18
+	.4byte	.LVL46
+	.4byte	0x2e4
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1025,35 +997,29 @@ ui32TempValueC:
 	.byte	0x75
 	.sleb128 0
 	.byte	0
-	.uleb128 0x6
-	.4byte	.LVL48
-	.4byte	0x209
-	.uleb128 0x6
-	.4byte	.LVL49
-	.4byte	0xc5
 	.byte	0
-	.uleb128 0x18
-	.4byte	.LASF47
+	.uleb128 0x19
+	.4byte	.LASF46
 	.byte	0x1
-	.byte	0xfd
+	.byte	0xff
 	.byte	0x6
 	.4byte	.LFB5
 	.4byte	.LFE5-.LFB5
 	.uleb128 0x1
 	.byte	0x9c
-	.4byte	0x4c3
-	.uleb128 0x19
+	.4byte	0x49b
+	.uleb128 0x1a
 	.ascii	"uf\000"
 	.byte	0x1
-	.2byte	0x100
+	.2byte	0x102
 	.byte	0x9
-	.4byte	0x194
+	.4byte	0x182
 	.4byte	.LLST0
 	.4byte	.LVUS0
 	.uleb128 0x3
 	.4byte	.LVL0
-	.4byte	0x145
-	.4byte	0x448
+	.4byte	0x133
+	.4byte	0x420
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1068,8 +1034,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL2
-	.4byte	0x12a
-	.4byte	0x469
+	.4byte	0x118
+	.4byte	0x441
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1089,8 +1055,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL3
-	.4byte	0x113
-	.4byte	0x485
+	.4byte	0x101
+	.4byte	0x45d
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1105,8 +1071,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL4
-	.4byte	0xfd
-	.4byte	0x4a1
+	.4byte	0xeb
+	.4byte	0x479
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1121,7 +1087,7 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x8
 	.4byte	.LVL5
-	.4byte	0xd7
+	.4byte	0xc5
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1142,17 +1108,17 @@ ui32TempValueC:
 	.byte	0
 	.byte	0
 	.uleb128 0xa
-	.4byte	.LASF48
-	.byte	0xee
+	.4byte	.LASF47
+	.byte	0xf0
 	.4byte	.LFB4
 	.4byte	.LFE4-.LFB4
 	.uleb128 0x1
 	.byte	0x9c
-	.4byte	0x52f
+	.4byte	0x507
 	.uleb128 0x3
-	.4byte	.LVL33
-	.4byte	0x19b
-	.4byte	0x4f9
+	.4byte	.LVL32
+	.4byte	0x189
+	.4byte	0x4d1
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1171,13 +1137,13 @@ ui32TempValueC:
 	.byte	0x3
 	.4byte	adc0ss3_ISR
 	.byte	0
-	.uleb128 0x6
-	.4byte	.LVL34
-	.4byte	0x188
+	.uleb128 0x7
+	.4byte	.LVL33
+	.4byte	0x176
 	.uleb128 0x3
-	.4byte	.LVL35
-	.4byte	0x177
-	.4byte	0x516
+	.4byte	.LVL34
+	.4byte	0x165
+	.4byte	0x4ee
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1186,8 +1152,8 @@ ui32TempValueC:
 	.byte	0x21
 	.byte	0
 	.uleb128 0x8
-	.4byte	.LVL36
-	.4byte	0x161
+	.4byte	.LVL35
+	.4byte	0x14f
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1202,15 +1168,15 @@ ui32TempValueC:
 	.byte	0
 	.byte	0
 	.uleb128 0xa
-	.4byte	.LASF49
+	.4byte	.LASF48
 	.byte	0xc0
 	.4byte	.LFB3
 	.4byte	.LFE3-.LFB3
 	.uleb128 0x1
 	.byte	0x9c
-	.4byte	0x605
-	.uleb128 0x1a
-	.4byte	.LASF50
+	.4byte	0x5da
+	.uleb128 0x1b
+	.4byte	.LASF49
 	.byte	0x1
 	.byte	0xd0
 	.byte	0xe
@@ -1219,8 +1185,8 @@ ui32TempValueC:
 	.4byte	.LVUS1
 	.uleb128 0x3
 	.4byte	.LVL23
-	.4byte	0x371
-	.4byte	0x56f
+	.4byte	0x35f
+	.4byte	0x547
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1230,8 +1196,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL24
-	.4byte	0x216
-	.4byte	0x589
+	.4byte	0x204
+	.4byte	0x561
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1245,13 +1211,13 @@ ui32TempValueC:
 	.byte	0x8
 	.byte	0x22
 	.byte	0
-	.uleb128 0x6
+	.uleb128 0x7
 	.4byte	.LVL25
-	.4byte	0x209
+	.4byte	0x1f7
 	.uleb128 0x3
 	.4byte	.LVL28
-	.4byte	0x2f6
-	.4byte	0x5a9
+	.4byte	0x2e4
+	.4byte	0x581
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1259,13 +1225,10 @@ ui32TempValueC:
 	.byte	0x3
 	.4byte	.LC2
 	.byte	0
-	.uleb128 0x6
-	.4byte	.LVL29
-	.4byte	0x209
 	.uleb128 0x3
-	.4byte	.LVL30
-	.4byte	0x1ed
-	.4byte	0x5cc
+	.4byte	.LVL29
+	.4byte	0x1db
+	.4byte	0x5a1
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1278,11 +1241,17 @@ ui32TempValueC:
 	.uleb128 0x2
 	.byte	0x8
 	.byte	0xff
+	.uleb128 0x1
+	.uleb128 0x1
+	.byte	0x52
+	.uleb128 0x2
+	.byte	0x8
+	.byte	0x50
 	.byte	0
 	.uleb128 0x3
-	.4byte	.LVL31
-	.4byte	0x1d2
-	.4byte	0x5eb
+	.4byte	.LVL30
+	.4byte	0x1c0
+	.4byte	0x5c0
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1302,8 +1271,8 @@ ui32TempValueC:
 	.byte	0x31
 	.byte	0
 	.uleb128 0x8
-	.4byte	.LVL32
-	.4byte	0x1bc
+	.4byte	.LVL31
+	.4byte	0x1aa
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1319,17 +1288,17 @@ ui32TempValueC:
 	.byte	0
 	.byte	0
 	.uleb128 0xa
-	.4byte	.LASF51
+	.4byte	.LASF50
 	.byte	0xa6
 	.4byte	.LFB2
 	.4byte	.LFE2-.LFB2
 	.uleb128 0x1
 	.byte	0x9c
-	.4byte	0x680
+	.4byte	0x655
 	.uleb128 0x3
-	.4byte	.LVL37
-	.4byte	0x242
-	.4byte	0x630
+	.4byte	.LVL36
+	.4byte	0x230
+	.4byte	0x605
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1338,9 +1307,9 @@ ui32TempValueC:
 	.4byte	0x2400540
 	.byte	0
 	.uleb128 0x3
-	.4byte	.LVL38
-	.4byte	0x371
-	.4byte	0x648
+	.4byte	.LVL37
+	.4byte	0x35f
+	.4byte	0x61d
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1349,9 +1318,9 @@ ui32TempValueC:
 	.sleb128 -268433403
 	.byte	0
 	.uleb128 0x3
-	.4byte	.LVL39
-	.4byte	0x22c
-	.4byte	0x664
+	.4byte	.LVL38
+	.4byte	0x21a
+	.4byte	0x639
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1364,28 +1333,28 @@ ui32TempValueC:
 	.uleb128 0x1
 	.byte	0x3e
 	.byte	0
-	.uleb128 0x6
+	.uleb128 0x7
+	.4byte	.LVL39
+	.4byte	0x655
+	.uleb128 0x7
 	.4byte	.LVL40
-	.4byte	0x680
-	.uleb128 0x6
+	.4byte	0x507
+	.uleb128 0x1c
 	.4byte	.LVL41
-	.4byte	0x52f
-	.uleb128 0x1b
-	.4byte	.LVL42
-	.4byte	0x4c3
+	.4byte	0x49b
 	.byte	0
 	.uleb128 0xa
-	.4byte	.LASF52
+	.4byte	.LASF51
 	.byte	0x68
 	.4byte	.LFB1
 	.4byte	.LFE1-.LFB1
 	.uleb128 0x1
 	.byte	0x9c
-	.4byte	0x7a0
+	.4byte	0x775
 	.uleb128 0x3
 	.4byte	.LVL13
-	.4byte	0x2f6
-	.4byte	0x6ab
+	.4byte	0x2e4
+	.4byte	0x680
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1395,8 +1364,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL14
-	.4byte	0x371
-	.4byte	0x6bf
+	.4byte	0x35f
+	.4byte	0x694
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1406,8 +1375,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL15
-	.4byte	0x2df
-	.4byte	0x6d3
+	.4byte	0x2cd
+	.4byte	0x6a8
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1417,8 +1386,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL16
-	.4byte	0x2c3
-	.4byte	0x6ef
+	.4byte	0x2b1
+	.4byte	0x6c4
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1433,8 +1402,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL17
-	.4byte	0x2f6
-	.4byte	0x706
+	.4byte	0x2e4
+	.4byte	0x6db
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1444,8 +1413,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL18
-	.4byte	0x371
-	.4byte	0x71e
+	.4byte	0x35f
+	.4byte	0x6f3
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1455,8 +1424,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL19
-	.4byte	0x2ad
-	.4byte	0x73a
+	.4byte	0x29b
+	.4byte	0x70f
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1471,8 +1440,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL20
-	.4byte	0x28c
-	.4byte	0x760
+	.4byte	0x27a
+	.4byte	0x735
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1497,8 +1466,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL21
-	.4byte	0x26b
-	.4byte	0x787
+	.4byte	0x259
+	.4byte	0x75c
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1524,7 +1493,7 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x8
 	.4byte	.LVL22
-	.4byte	0x254
+	.4byte	0x242
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1538,8 +1507,8 @@ ui32TempValueC:
 	.byte	0x33
 	.byte	0
 	.byte	0
-	.uleb128 0x1c
-	.4byte	.LASF53
+	.uleb128 0x1d
+	.4byte	.LASF52
 	.byte	0x1
 	.byte	0x48
 	.byte	0x6
@@ -1549,8 +1518,8 @@ ui32TempValueC:
 	.byte	0x9c
 	.uleb128 0x3
 	.4byte	.LVL6
-	.4byte	0x371
-	.4byte	0x7ca
+	.4byte	0x35f
+	.4byte	0x79f
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1560,8 +1529,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL7
-	.4byte	0x371
-	.4byte	0x7e2
+	.4byte	0x35f
+	.4byte	0x7b7
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1571,8 +1540,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL8
-	.4byte	0x360
-	.4byte	0x7f5
+	.4byte	0x34e
+	.4byte	0x7ca
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1581,8 +1550,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL9
-	.4byte	0x360
-	.4byte	0x80a
+	.4byte	0x34e
+	.4byte	0x7df
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1592,8 +1561,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL10
-	.4byte	0x34a
-	.4byte	0x826
+	.4byte	0x338
+	.4byte	0x7fb
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1608,8 +1577,8 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x3
 	.4byte	.LVL11
-	.4byte	0x334
-	.4byte	0x842
+	.4byte	0x322
+	.4byte	0x817
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1624,7 +1593,7 @@ ui32TempValueC:
 	.byte	0
 	.uleb128 0x8
 	.4byte	.LVL12
-	.4byte	0x319
+	.4byte	0x307
 	.uleb128 0x1
 	.uleb128 0x1
 	.byte	0x50
@@ -1710,15 +1679,6 @@ ui32TempValueC:
 	.byte	0
 	.byte	0
 	.uleb128 0x6
-	.uleb128 0x48
-	.byte	0
-	.uleb128 0x7d
-	.uleb128 0x1
-	.uleb128 0x7f
-	.uleb128 0x13
-	.byte	0
-	.byte	0
-	.uleb128 0x7
 	.uleb128 0x2e
 	.byte	0x1
 	.uleb128 0x3f
@@ -1737,6 +1697,15 @@ ui32TempValueC:
 	.uleb128 0x3c
 	.uleb128 0x19
 	.uleb128 0x1
+	.uleb128 0x13
+	.byte	0
+	.byte	0
+	.uleb128 0x7
+	.uleb128 0x48
+	.byte	0
+	.uleb128 0x7d
+	.uleb128 0x1
+	.uleb128 0x7f
 	.uleb128 0x13
 	.byte	0
 	.byte	0
@@ -1993,6 +1962,15 @@ ui32TempValueC:
 	.byte	0
 	.byte	0
 	.uleb128 0x18
+	.uleb128 0x48
+	.byte	0x1
+	.uleb128 0x7d
+	.uleb128 0x1
+	.uleb128 0x7f
+	.uleb128 0x13
+	.byte	0
+	.byte	0
+	.uleb128 0x19
 	.uleb128 0x2e
 	.byte	0x1
 	.uleb128 0x3f
@@ -2019,7 +1997,7 @@ ui32TempValueC:
 	.uleb128 0x13
 	.byte	0
 	.byte	0
-	.uleb128 0x19
+	.uleb128 0x1a
 	.uleb128 0x34
 	.byte	0
 	.uleb128 0x3
@@ -2038,7 +2016,7 @@ ui32TempValueC:
 	.uleb128 0x17
 	.byte	0
 	.byte	0
-	.uleb128 0x1a
+	.uleb128 0x1b
 	.uleb128 0x34
 	.byte	0
 	.uleb128 0x3
@@ -2057,7 +2035,7 @@ ui32TempValueC:
 	.uleb128 0x17
 	.byte	0
 	.byte	0
-	.uleb128 0x1b
+	.uleb128 0x1c
 	.uleb128 0x48
 	.byte	0
 	.uleb128 0x7d
@@ -2068,7 +2046,7 @@ ui32TempValueC:
 	.uleb128 0x13
 	.byte	0
 	.byte	0
-	.uleb128 0x1c
+	.uleb128 0x1d
 	.uleb128 0x2e
 	.byte	0x1
 	.uleb128 0x3f
@@ -2170,43 +2148,41 @@ ui32TempValueC:
 	.section	.debug_line,"",%progbits
 .Ldebug_line0:
 	.section	.debug_str,"MS",%progbits,1
-.LASF48:
-	.ascii	"initInterrupts\000"
-.LASF20:
+.LASF19:
 	.ascii	"ADCSequenceUnderflow\000"
-.LASF33:
+.LASF32:
 	.ascii	"ADCSequenceEnable\000"
-.LASF53:
+.LASF52:
 	.ascii	"ConfigureUART\000"
-.LASF56:
-	.ascii	"/home/armaan/Fun-CS/Embedded/Lab2\000"
-.LASF29:
-	.ascii	"SysCtlClockGet\000"
 .LASF55:
+	.ascii	"/home/armaan/Fun-CS/Embedded/Lab2\000"
+.LASF28:
+	.ascii	"SysCtlClockGet\000"
+.LASF54:
 	.ascii	"lab2.c\000"
-.LASF50:
+.LASF49:
 	.ascii	"systemClk\000"
-.LASF18:
+.LASF17:
 	.ascii	"GPIOPinWrite\000"
 .LASF13:
 	.ascii	"ui32Value\000"
-.LASF32:
+.LASF31:
 	.ascii	"SysCtlClockSet\000"
-.LASF27:
+.LASF26:
 	.ascii	"TimerLoadSet\000"
-.LASF52:
+.LASF51:
 	.ascii	"initADC0SS3\000"
-.LASF45:
+.LASF44:
 	.ascii	"SysCtlPeripheralEnable\000"
 .LASF6:
 	.ascii	"unsigned char\000"
-.LASF54:
+.LASF53:
 	.ascii	"GNU C99 13.2.1 20231009 -mcpu=cortex-m4 -mthumb -mf"
 	.ascii	"pu=fpv4-sp-d16 -mfloat-abi=hard -march=armv7e-m+fp "
 	.ascii	"-ggdb -Os -std=c99 -ffreestanding\000"
-.LASF36:
+.LASF35:
 	.ascii	"GPIOPinTypeADC\000"
-.LASF17:
+.LASF16:
 	.ascii	"ADCSequenceUnderflowClear\000"
 .LASF9:
 	.ascii	"long unsigned int\000"
@@ -2214,76 +2190,76 @@ ui32TempValueC:
 	.ascii	"short unsigned int\000"
 .LASF12:
 	.ascii	"clkConfig\000"
-.LASF51:
+.LASF50:
 	.ascii	"initHardware\000"
-.LASF31:
-	.ascii	"GPIOPinTypeGPIOOutput\000"
-.LASF47:
-	.ascii	"adc0ss3_ISR\000"
-.LASF24:
-	.ascii	"ADCIntRegister\000"
 .LASF30:
-	.ascii	"TimerConfigure\000"
-.LASF39:
-	.ascii	"UARTprintf\000"
-.LASF22:
-	.ascii	"IntEnable\000"
+	.ascii	"GPIOPinTypeGPIOOutput\000"
 .LASF46:
-	.ascii	"main\000"
+	.ascii	"adc0ss3_ISR\000"
+.LASF23:
+	.ascii	"ADCIntRegister\000"
+.LASF29:
+	.ascii	"TimerConfigure\000"
+.LASF38:
+	.ascii	"UARTprintf\000"
 .LASF21:
+	.ascii	"IntEnable\000"
+.LASF45:
+	.ascii	"main\000"
+.LASF20:
 	.ascii	"ADCIntEnable\000"
-.LASF44:
+.LASF43:
 	.ascii	"GPIOPinConfigure\000"
-.LASF49:
+.LASF48:
 	.ascii	"initT0A\000"
 .LASF11:
 	.ascii	"unsigned int\000"
-.LASF41:
+.LASF40:
 	.ascii	"UARTStdioConfig\000"
 .LASF10:
 	.ascii	"long long unsigned int\000"
 .LASF5:
 	.ascii	"uint8_t\000"
-.LASF28:
+.LASF27:
 	.ascii	"IntMasterEnable\000"
-.LASF37:
+.LASF36:
 	.ascii	"ADCClockConfigGet\000"
-.LASF16:
+.LASF15:
 	.ascii	"ADCIntClear\000"
 .LASF4:
 	.ascii	"int32_t\000"
-.LASF15:
-	.ascii	"SysCtlDelay\000"
+.LASF47:
+	.ascii	"initInterrupts\000"
 .LASF3:
 	.ascii	"long long int\000"
-.LASF42:
+.LASF41:
 	.ascii	"UARTClockSourceSet\000"
-.LASF40:
+.LASF39:
 	.ascii	"char\000"
 .LASF1:
 	.ascii	"short int\000"
-.LASF26:
+.LASF25:
 	.ascii	"TimerControlTrigger\000"
-.LASF38:
+.LASF37:
 	.ascii	"SysCtlPeripheralReady\000"
 .LASF8:
 	.ascii	"uint32_t\000"
 .LASF2:
 	.ascii	"long int\000"
-.LASF34:
+.LASF33:
 	.ascii	"ADCSequenceStepConfigure\000"
 .LASF0:
 	.ascii	"signed char\000"
-.LASF43:
+.LASF42:
 	.ascii	"GPIOPinTypeUART\000"
-.LASF23:
+.LASF22:
 	.ascii	"_Bool\000"
-.LASF25:
+.LASF24:
 	.ascii	"TimerEnable\000"
-.LASF35:
+.LASF34:
 	.ascii	"ADCSequenceConfigure\000"
 .LASF14:
 	.ascii	"ui32TempValueC\000"
-.LASF19:
+.LASF18:
 	.ascii	"ADCSequenceDataGet\000"
 	.ident	"GCC: (15:13.2.rel1-2) 13.2.1 20231009"

@@ -220,13 +220,48 @@ void initT0A() {
     // There is potentially off-by-one-clk cycle error if we're not
     // careful. Is interrupt fired at the clock cycle falling eddge
     // when counter is zero?
-    TimerLoadSet(TIMER0_BASE, TIMER_A, (SysCtlClockGet() / 160000) - 1);
-
+    /* TimerLoadSet(TIMER0_BASE, TIMER_A, (SysCtlClockGet() / 160000) - 1); */
+    // --
+    // TOO FAST samplerate:
+    // 1. timer sends iterrupt to adc, triggers a conversion
+    // 2. timer sends more interrups to adc that are ignored while conversion is
+    // happening
+    // 3. when conversion is done, adc sends adc0ss3 interrupt to enter ISR
+    // 4. Before the dataget() i.e. read from adc fifo happens, another
+    // conversion is triggered, and the adc0s3 interrupt from that conversion
+    // fires before the previous dataget() has completed. (does arm have nested
+    // interrupts)
+    // --> So the IP effectively remains in the top section of the adc0ss3 ISR.
+    // --> From empirical testing, we see that 90cycles is the limiting time.
+    // <90 cycle delay between triggers will lead to interrupt locking.
+    // SOLUTION: Should be to disable interrupts as soon as we enter the
+    // adcget() context.
+    // --
+    // ABOVE IS SLIGHTLY WRONG
+    // Interrupt pre-emption only happens when priorities are different
+    // the same interrupt cannot preempt itself, rather the pending bit is set
+    // and immediately after previous ISR exits, the new one is delivered
+    // adcget() is touched, but the main loop isnt being entered.
+    // with t_trigger > 90 system clock cycles, there is suffiecent gap between
+    // end of prev adc0ss3 interrupt and arrival of new one, and main()
+    // runs in that gap.
+    // ---> This is bad design btw. We CANNOT have firmware in interrupt context
+    // the entire time.
+    // ---> system clock is 40Mhz, so 1 cycle = 1/40M seconds. 80 cycles ->
+    // sample period is 80/40M, and max sample frequency in this design is
+    // 40M/80 = 500K samples/sec
+    // datasheet says max is 1Mhz, so to get to that level we probably
+    // need better design - use fifo for less interrupts, etc.
+    // --> THIS IS THE TRUE REASON FOR DMA. WE WANT TO SUPPORT FASTER
+    // SAMPLING FREQUENCIES WHILE ENSURING THE CPU IS NOT STUCK IN
+    // INTERRUPT CONTEXT DUE TO PENDING INTERRUPTS.
+    TimerLoadSet(TIMER0_BASE, TIMER_A, 80);
     // enable timer->ADC trigger without CPU,
     // interrupt handler not needed
     TimerControlTrigger(TIMER0_BASE, TIMER_A, true);
 
     // enable timer. Note that timer interrupts arent yet
+    //
     // setup
     TimerEnable(TIMER0_BASE, TIMER_A);
 }
@@ -237,8 +272,20 @@ void initT0A() {
 // enabling peripheral interrupts
 void initInterrupts() {
     // adc0, ss 3
+    // write the address of adc0ss3_ISR function into the vector table
+    // entry for that interrupt, at runtime.
+    // --
+    // To register intrrupts at link-time, define the
+    // method named ADC0Sequence3_ISR() - compiletime link to the symbol
+    // in the startup.c
+    // --
+    // Vector Table: Array of function pointers containing
+    // addresses of default ISRs. Declared (and defaults defined) in startup
+    // script, and usually marked as a section and placed in memory at a region
+    // specified by the linker script.
+    // - The vector table is modifiable at runtime by the various
+    // xxIntRegister() functions.
     ADCIntRegister(ADC0_BASE, 3, &adc0ss3_ISR);
-
     MAP_IntMasterEnable();
 
     // these are maing init hardware fail for some reason.
@@ -278,7 +325,7 @@ int main() {
         UARTprintf("ADC: %d\n", ui32Value);
         ui32TempValueC = (1475 - ((2475 * ui32Value)) / 4096) / 10;
         UARTprintf("Temp: %d\n", ui32TempValueC);
-        SysCtlDelay(SysCtlClockGet() / 3); // ~1 second delay
+        /* SysCtlDelay(SysCtlClockGet() / 3); // ~1 second delay */
     }
 }
 

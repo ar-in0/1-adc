@@ -650,16 +650,16 @@ void initT0A() {
 
     uint32_t systemClk = SysCtlClockGet();
     UARTprintf("system clk rate: %d\n", systemClk);
-# 223 "lab2.c"
-    TimerLoadSet(0x40030000, 0x000000ff, (SysCtlClockGet() / 160000) - 1);
-
+# 225 "lab2.c"
+    TimerLoadSet(0x40030000, 0x000000ff, 80);
 
 
     TimerControlTrigger(0x40030000, 0x000000ff, 
-# 227 "lab2.c" 3 4
+# 228 "lab2.c" 3 4
                                              1
-# 227 "lab2.c"
+# 228 "lab2.c"
                                                  );
+
 
 
 
@@ -689,9 +689,9 @@ void adc0ss3_ISR(void) {
 
 
     
-# 256 "lab2.c" 3 4
+# 258 "lab2.c" 3 4
    _Bool 
-# 256 "lab2.c"
+# 258 "lab2.c"
         uf = ADCSequenceUnderflow(0x40038000, 3);
     if (uf) {
 
@@ -717,6 +717,6 @@ int main() {
         UARTprintf("ADC: %d\n", ui32Value);
         ui32TempValueC = (1475 - ((2475 * ui32Value)) / 4096) / 10;
         UARTprintf("Temp: %d\n", ui32TempValueC);
-        SysCtlDelay(SysCtlClockGet() / 3);
+
     }
 }
